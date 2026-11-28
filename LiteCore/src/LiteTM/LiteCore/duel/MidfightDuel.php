@@ -19,6 +19,7 @@ namespace LiteTM\LiteCore\duel;
 use LiteTM\LiteCore\Kit;
 use pocketmine\player\Player;
 
+/** Midfight: diamond gear and a sword, no potions. */
 final class MidfightDuel extends Duel {
 	public function getMode() : string {
 		return "midfight";

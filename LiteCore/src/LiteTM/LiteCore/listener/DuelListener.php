@@ -26,6 +26,7 @@ use pocketmine\event\player\PlayerMoveEvent;
 use pocketmine\event\player\PlayerQuitEvent;
 use pocketmine\player\Player;
 
+/** Passes damage, movement, block and quit events of duel players to their Duel. */
 final class DuelListener implements Listener {
 	public function __construct(private Main $plugin) {}
 

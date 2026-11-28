@@ -21,6 +21,7 @@ use pocketmine\command\CommandSender;
 use pocketmine\player\Player;
 use pocketmine\utils\TextFormat;
 
+/** /ping [player]: shows a ping. */
 final class PingCommand extends LiteCommand {
 	public function __construct(Main $plugin) {
 		parent::__construct($plugin, "ping", "Check Your Or Someone Else's Ping On The Server!", "/ping [player]", "litecore.ping");

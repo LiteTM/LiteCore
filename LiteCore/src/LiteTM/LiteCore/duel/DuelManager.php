@@ -22,8 +22,8 @@ use LiteTM\LiteCore\Main;
 use pocketmine\player\Player;
 use pocketmine\utils\TextFormat;
 
+/** Starts duels and is the single place where every duel ends (win, quit, error or shutdown). */
 final class DuelManager {
-	
 	private array $duels = [];
 
 	public function __construct(private Main $plugin) {}
@@ -62,7 +62,6 @@ final class DuelManager {
 		return $this->duels[$player->getName()] ?? null;
 	}
 
-	
 	private function unique() : array {
 		$list = [];
 		foreach ($this->duels as $duel) {
@@ -76,8 +75,6 @@ final class DuelManager {
 			AntiCrash::run("duel-tick " . $duel->getMode(), fn() => $duel->tick(), fn() => $this->end($duel, null, null));
 		}
 	}
-
-	
 
 	public function end(Duel $duel, ?Player $winner, ?Player $loser) : void {
 		if (!$duel->markEnded()) {
@@ -100,7 +97,6 @@ final class DuelManager {
 		$this->plugin->getArenaManager()->delete($duel->getWorld(), !$this->plugin->isEnabled());
 	}
 
-	
 	public function forget(Player $player) : void {
 		$duel = $this->getDuel($player);
 		if ($duel !== null) {

@@ -19,6 +19,7 @@ namespace LiteTM\LiteCore\duel;
 use LiteTM\LiteCore\AntiCrash;
 use LiteTM\LiteCore\Kit;
 use LiteTM\LiteCore\Main;
+use LiteTM\LiteCore\SafeTeleport;
 use LiteTM\LiteCore\Settings;
 use pocketmine\block\Block;
 use pocketmine\block\BlockTypeIds;
@@ -34,12 +35,12 @@ use pocketmine\player\Player;
 use pocketmine\scheduler\ClosureTask;
 use pocketmine\utils\TextFormat;
 
+/** Bedfight: you respawn while your bed stands; once it is broken your next death loses the duel. */
 final class BedfightDuel extends Duel {
 	private const BREAKABLE = [BlockTypeIds::BED, BlockTypeIds::END_STONE, BlockTypeIds::OAK_PLANKS, BlockTypeIds::WOOL];
 
-	
 	private array $bedAlive = [];
-	
+
 	private array $respawning = [];
 
 	public function getMode() : string {
@@ -87,7 +88,7 @@ final class BedfightDuel extends Duel {
 		$name = $player->getName();
 		$this->respawning[$name] = true;
 		$player->setGamemode(GameMode::SPECTATOR);
-		$player->teleport($this->getSpawn($player));
+		SafeTeleport::to($player, $this->getSpawn($player));
 		$player->sendTitle(TextFormat::RED . "Respawning...", TextFormat::YELLOW . "Please wait 3 seconds", 0, 60, 20);
 		Main::getInstance()->getScheduler()->scheduleDelayedTask(new ClosureTask(function() use ($player, $name) : void {
 			AntiCrash::run("bedfight-respawn", function() use ($player, $name) : void {
@@ -95,7 +96,7 @@ final class BedfightDuel extends Duel {
 				if ($this->ending || !$player->isConnected()) {
 					return;
 				}
-				$player->teleport($this->getSpawn($player));
+				SafeTeleport::to($player, $this->getSpawn($player));
 				$player->setGamemode(GameMode::SURVIVAL);
 				$player->getHungerManager()->setFood(20);
 				$this->giveKit($player);

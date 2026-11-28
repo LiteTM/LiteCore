@@ -24,8 +24,8 @@ use pocketmine\player\Player;
 use pocketmine\utils\TextFormat;
 use pocketmine\world\sound\XpCollectSound;
 
+/** /duel <player> <mode> sends a request and /accept <player> starts it. */
 final class DuelCommand extends LiteCommand {
-	
 	private array $requests = [];
 
 	public function __construct(Main $plugin) {

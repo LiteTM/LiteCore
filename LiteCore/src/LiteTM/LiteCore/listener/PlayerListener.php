@@ -21,6 +21,7 @@ use LiteTM\LiteCore\Forms;
 use LiteTM\LiteCore\Kit;
 use LiteTM\LiteCore\Main;
 use LiteTM\LiteCore\PlayerData;
+use LiteTM\LiteCore\SafeTeleport;
 use LiteTM\LiteCore\Settings;
 use pocketmine\block\Air;
 use pocketmine\block\VanillaBlocks;
@@ -68,8 +69,8 @@ use pocketmine\world\particle\PotionSplashParticle;
 use pocketmine\world\sound\PotionSplashSound;
 use pocketmine\world\World;
 
+/** Lobby, FFA, combat tag, CPS counter, ender pearls and splash potions. */
 final class PlayerListener implements Listener {
-	
 	private array $buildBlocks = [];
 
 	public function __construct(private Main $plugin) {}
@@ -81,8 +82,6 @@ final class PlayerListener implements Listener {
 	private static function canBuild(Player $player) : bool {
 		return $player->hasPermission("litecore.staff") && $player->getGamemode() === GameMode::CREATIVE;
 	}
-
-	
 
 	public function onLogin(PlayerLoginEvent $event) : void {
 		$this->plugin->getStats()->load($event->getPlayer());
@@ -102,7 +101,6 @@ final class PlayerListener implements Listener {
 		$player = $event->getPlayer();
 		$event->setQuitMessage(TextFormat::RED . "[-] " . $player->getName());
 		if (PlayerData::inCombat($player)) {
-			
 			$opponent = $this->plugin->getServer()->getPlayerExact(PlayerData::getCombatOpponent($player));
 			if ($opponent !== null) {
 				$opponent->sendMessage("§f" . $opponent->getName() . "§a killed §f" . $player->getName() . "!");
@@ -114,8 +112,6 @@ final class PlayerListener implements Listener {
 		PlayerData::clear($player);
 		$this->plugin->getStats()->unload($player);
 	}
-
-	
 
 	public function onItemUse(PlayerItemUseEvent $event) : void {
 		$player = $event->getPlayer();
@@ -153,8 +149,6 @@ final class PlayerListener implements Listener {
 			$entity->setMotion($entity->getMotion()->multiply(1.5));
 		}
 	}
-
-	
 
 	public function onBreak(BlockBreakEvent $event) : void {
 		$player = $event->getPlayer();
@@ -230,16 +224,19 @@ final class PlayerListener implements Listener {
 		$event->cancel();
 	}
 
-	public function onFallDamage(EntityDamageEvent $event) : void {
-		if ($event->getCause() === EntityDamageEvent::CAUSE_FALL) {
+	/** No fall damage, and nobody can be hurt while fading out to another world. */
+	public function onDamage(EntityDamageEvent $event) : void {
+		$entity = $event->getEntity();
+		if ($event->getCause() === EntityDamageEvent::CAUSE_FALL || ($entity instanceof Player && SafeTeleport::isMoving($entity))) {
 			$event->cancel();
 		}
 	}
 
-	
-
 	public function onMove(PlayerMoveEvent $event) : void {
 		$player = $event->getPlayer();
+		if (SafeTeleport::isMoving($player)) {
+			return; // already on the way somewhere
+		}
 		$world = $player->getWorld();
 		$y = $event->getTo()->getY();
 		if ($this->isLobby($world)) {
@@ -259,9 +256,13 @@ final class PlayerListener implements Listener {
 		}
 		PlayerData::endCombat($player, false);
 		$player->setLastDamageCause(new EntityDamageEvent($player, EntityDamageEvent::CAUSE_CUSTOM, 0));
-		$player->teleport($world->getSafeSpawn());
-		PlayerData::setArena($player, $arena);
-		Kit::sendFfaKit($player, $arena);
+		$respawned = SafeTeleport::to($player, SafeTeleport::spawnOf($world), function() use ($player, $arena) : void {
+			PlayerData::setArena($player, $arena);
+			Kit::sendFfaKit($player, $arena);
+		});
+		if (!$respawned) {
+			Kit::toLobby($player); // the FFA world has no safe spawn any more
+		}
 	}
 
 	public function onHit(EntityDamageByEntityEvent $event) : void {
@@ -326,8 +327,6 @@ final class PlayerListener implements Listener {
 		NetworkBroadcastUtils::broadcastPackets($world->getPlayers(), [$bolt, $thunder]);
 	}
 
-	
-
 	public function onPacket(DataPacketReceiveEvent $event) : void {
 		$player = $event->getOrigin()->getPlayer();
 		if ($player === null) {
@@ -346,8 +345,6 @@ final class PlayerListener implements Listener {
 		}
 	}
 
-	
-
 	public function onSplash(ProjectileHitEvent $event) : void {
 		$potion = $event->getEntity();
 		if (!$potion instanceof SplashPotion || $potion->willLinger()) {
@@ -355,7 +352,7 @@ final class PlayerListener implements Listener {
 		}
 		$effects = $potion->getPotionEffects();
 		if (count($effects) === 0 || $effects[0]->getType()->isBad()) {
-			return; 
+			return;
 		}
 		$owner = $potion->getOwningEntity();
 		if (!$owner instanceof Player || !$owner->isAlive() || $owner->getWorld() !== $potion->getWorld()
@@ -396,7 +393,7 @@ final class PlayerListener implements Listener {
 				}
 			}
 		}
-		
+
 		$potion->teleport(new Vector3($at->x, World::Y_MIN - 64, $at->z));
 		$potion->flagForDespawn();
 	}

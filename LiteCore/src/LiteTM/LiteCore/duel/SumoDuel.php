@@ -20,6 +20,7 @@ use LiteTM\LiteCore\Kit;
 use LiteTM\LiteCore\Settings;
 use pocketmine\player\Player;
 
+/** Sumo: knock your opponent below the void height to win. */
 final class SumoDuel extends Duel {
 	public function getMode() : string {
 		return "sumo";

@@ -22,14 +22,13 @@ use pocketmine\command\Command;
 use pocketmine\command\CommandSender;
 use pocketmine\player\Player;
 
+/** Base class for LiteCore commands: run() is guarded by AntiCrash. */
 abstract class LiteCommand extends Command {
-	
 	public function __construct(protected Main $plugin, string $name, string $description, string $usage, string $permission, array $aliases = []) {
 		parent::__construct($name, $description, $usage, $aliases);
 		$this->setPermission($permission);
 	}
 
-	
 	abstract protected function run(CommandSender $sender, string $label, array $args) : void;
 
 	final public function execute(CommandSender $sender, string $commandLabel, array $args) : void {

@@ -18,6 +18,7 @@ namespace LiteTM\LiteCore\duel;
 
 use LiteTM\LiteCore\AntiCrash;
 use LiteTM\LiteCore\Main;
+use LiteTM\LiteCore\SafeTeleport;
 use LiteTM\LiteCore\Settings;
 use pocketmine\block\Block;
 use pocketmine\event\block\BlockBreakEvent;
@@ -30,6 +31,7 @@ use pocketmine\utils\TextFormat;
 use pocketmine\world\Position;
 use pocketmine\world\World;
 
+/** One running duel: 5 second frozen countdown, the fight, then lose() hands the result to DuelManager::end(). */
 abstract class Duel {
 	private const COUNTDOWN = 5;
 
@@ -37,8 +39,6 @@ abstract class Duel {
 	protected bool $fighting = false;
 	protected bool $ending = false;
 	private bool $ended = false;
-
-	
 
 	public function __construct(protected Player $player1, protected Player $player2, protected array $arena) {}
 
@@ -50,7 +50,6 @@ abstract class Duel {
 		return $this->arena["world"];
 	}
 
-	
 	public function getPlayers() : array {
 		return [$this->player1, $this->player2];
 	}
@@ -67,7 +66,6 @@ abstract class Duel {
 		return $this->fighting && !$this->ending;
 	}
 
-	
 	public function markEnded() : bool {
 		if ($this->ended) {
 			return false;
@@ -79,16 +77,18 @@ abstract class Duel {
 	public function start() : void {
 		$name = ucfirst($this->getMode());
 		foreach ($this->getPlayers() as $p) {
-			$p->teleport($this->getSpawn($p));
+			// kit first: giving a kit clears effects, which would cut the blindness fade short
 			$p->setGamemode(GameMode::SURVIVAL);
 			$p->getHungerManager()->setFood(20);
 			$this->giveKit($p);
 			$p->setNoClientPredictions(true);
+			if (!SafeTeleport::to($p, $this->getSpawn($p))) {
+				throw new \RuntimeException("Spawn of the $name arena is not safe"); // DuelManager cancels the duel
+			}
 			$p->sendMessage(Main::prefix() . TextFormat::colorize("&7Found a $name Duel Match against &c" . $this->getOpponent($p)->getName()));
 		}
 	}
 
-	
 	public function tick() : void {
 		if ($this->ending) {
 			return;
@@ -112,8 +112,6 @@ abstract class Duel {
 
 	protected function onFight() : void {}
 
-	
-
 	public function lose(Player $loser, string $winTitle = "You Won!", string $loseTitle = "You Lost!", int $delayTicks = 20) : void {
 		if ($this->ending) {
 			return;
@@ -128,7 +126,6 @@ abstract class Duel {
 		}), $delayTicks);
 	}
 
-	
 	public function onDamage(EntityDamageEvent $event, Player $victim, ?Player $attacker) : void {
 		if (!$this->canFight()) {
 			$event->cancel();
@@ -150,7 +147,6 @@ abstract class Duel {
 		$event->cancel();
 	}
 
-	
 	public function getScoreLines(Player $viewer) : array {
 		$opponent = $this->getOpponent($viewer);
 		return [

@@ -22,6 +22,7 @@ use LiteTM\LiteCore\PlayerData;
 use pocketmine\command\CommandSender;
 use pocketmine\player\Player;
 
+/** /hub, /spawn, /lobby: back to the lobby (not during combat or a duel). */
 final class LobbyCommand extends LiteCommand {
 	public function __construct(Main $plugin) {
 		parent::__construct($plugin, "hub", "Teleport to the lobby", "/hub", "litecore.lobby", ["spawn", "lobby"]);
@@ -41,9 +42,6 @@ final class LobbyCommand extends LiteCommand {
 			return;
 		}
 		Kit::toLobby($sender);
-		if ($this->plugin->getQueueManager()->isInQueue($sender)) {
-			Kit::sendQueueKit($sender);
-		}
 		$sender->sendMessage(Main::prefix() . "§aTeleported to hub!");
 	}
 }

@@ -23,8 +23,8 @@ use pocketmine\event\entity\EntityDamageEvent;
 use pocketmine\player\Player;
 use pocketmine\utils\TextFormat;
 
+/** Boxing: the first player to land the configured number of hits wins. */
 final class BoxingDuel extends Duel {
-	
 	private array $hits = [];
 
 	public function getMode() : string {

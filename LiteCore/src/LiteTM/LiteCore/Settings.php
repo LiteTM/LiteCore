@@ -19,17 +19,16 @@ namespace LiteTM\LiteCore;
 use pocketmine\math\Vector3;
 use pocketmine\utils\Config;
 
+/** Reads config.txt, arenas.txt and nicknames.txt (key=value text files) from plugin_data/LiteCore/. */
 final class Settings {
-	
 	private static array $config = [];
-	
+
 	private static array $arenas = [];
-	
+
 	private static array $nicknames = [];
 
 	public const MODES = ["sumo", "nodebuff", "midfight", "boxing", "bedfight"];
 
-	
 	public static function load(string $dir) : void {
 		self::$config = (new Config($dir . "config.txt", Config::PROPERTIES))->getAll();
 		self::$arenas = (new Config($dir . "arenas.txt", Config::PROPERTIES))->getAll();
@@ -51,7 +50,6 @@ final class Settings {
 		return is_int($v) ? $v : (is_numeric($v) ? (int) $v : $default);
 	}
 
-	
 	public static function ffaWorlds() : array {
 		return [
 			Main::NODEBUFF_FFA => self::str("ffa-nodebuff", "ffa_nodebuff"),
@@ -61,13 +59,11 @@ final class Settings {
 		];
 	}
 
-	
 	public static function ffaArenaOf(string $worldFolder) : ?string {
 		$key = array_search($worldFolder, self::ffaWorlds(), true);
 		return $key === false ? null : $key;
 	}
 
-	
 	public static function nicknames() : array {
 		return self::$nicknames;
 	}

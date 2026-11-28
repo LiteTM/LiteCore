@@ -22,6 +22,7 @@ use pocketmine\command\CommandSender;
 use pocketmine\player\Player;
 use pocketmine\utils\TextFormat;
 
+/** /fly <on|off>: flying in the lobby. */
 final class FlyCommand extends LiteCommand {
 	public function __construct(Main $plugin) {
 		parent::__construct($plugin, "fly", "Fly In The Lobby", "/fly <on|off>", "litecore.fly");

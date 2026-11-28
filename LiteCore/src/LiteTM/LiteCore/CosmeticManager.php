@@ -22,8 +22,8 @@ use pocketmine\entity\Skin;
 use pocketmine\player\Player;
 use pocketmine\utils\TextFormat as TF;
 
+/** Cape shop and locker. Capes are 64x32 PNG files in plugin_data/LiteCore/capes/. */
 final class CosmeticManager {
-	
 	private array $capes = [];
 
 	public function __construct(private Main $plugin) {
@@ -119,7 +119,7 @@ final class CosmeticManager {
 			return;
 		}
 		$old = $player->getSkin();
-		
+
 		$player->setSkin(new Skin($old->getSkinId(), $old->getSkinData(), self::readPng($path), $old->getGeometryName(), $old->getGeometryData()));
 		$player->sendSkin();
 		$this->plugin->getStats()->setEquippedCape($player, $cape);
@@ -128,7 +128,6 @@ final class CosmeticManager {
 		}
 	}
 
-	
 	public function applySaved(Player $player) : void {
 		$cape = $this->plugin->getStats()->getEquippedCape($player);
 		if ($cape !== "") {
@@ -136,7 +135,6 @@ final class CosmeticManager {
 		}
 	}
 
-	
 	private static function readPng(string $path) : string {
 		if (!function_exists("imagecreatefrompng")) {
 			throw new \RuntimeException("The PHP gd extension is required for capes");

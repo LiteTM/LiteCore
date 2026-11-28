@@ -19,6 +19,7 @@ namespace LiteTM\LiteCore\duel;
 use LiteTM\LiteCore\Kit;
 use pocketmine\player\Player;
 
+/** Nodebuff: diamond gear, healing potions and pearls; last one standing wins. */
 final class NodebuffDuel extends Duel {
 	public function getMode() : string {
 		return "nodebuff";

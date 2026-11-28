@@ -21,8 +21,8 @@ use LiteTM\LiteCore\Main;
 use LiteTM\LiteCore\Settings;
 use pocketmine\player\Player;
 
+/** Unranked queue: two players waiting for the same mode are matched right away. */
 final class QueueManager {
-	
 	private array $queued = [];
 
 	public function __construct(private Main $plugin) {}
@@ -65,7 +65,6 @@ final class QueueManager {
 		}
 	}
 
-	
 	public function remove(Player $player) : bool {
 		if (!$this->isInQueue($player)) {
 			return false;

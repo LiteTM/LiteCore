@@ -24,6 +24,7 @@ use pocketmine\network\mcpe\protocol\types\ScorePacketEntryAction;
 use pocketmine\player\Player;
 use pocketmine\utils\TextFormat;
 
+/** The sidebar for the lobby, FFA and duels, redrawn every second. */
 final class Scoreboard {
 	private const OBJECTIVE = "litecore";
 
@@ -39,7 +40,6 @@ final class Scoreboard {
 		self::show($player, Main::THEME . TextFormat::BOLD . Settings::str("server-name", "LiteCore"), $lines);
 	}
 
-	
 	private static function lobbyLines(Player $player) : array {
 		$main = Main::getInstance();
 		$stats = $main->getStats();
@@ -60,7 +60,6 @@ final class Scoreboard {
 		];
 	}
 
-	
 	private static function ffaLines(Player $player) : array {
 		$stats = Main::getInstance()->getStats();
 		return [
@@ -73,7 +72,6 @@ final class Scoreboard {
 		];
 	}
 
-	
 	public static function show(Player $player, string $title, array $lines) : void {
 		$session = $player->getNetworkSession();
 		$session->sendDataPacket(RemoveObjectivePacket::create(self::OBJECTIVE));
@@ -89,7 +87,7 @@ final class Scoreboard {
 			$entry->score = $i + 1;
 			$entry->action = ScorePacketEntryAction::CHANGE_FAKE_PLAYER;
 			$entry->actorUniqueId = null;
-			
+
 			$entry->customName = $text . str_repeat(TextFormat::RESET, $i);
 			$entries[] = $entry;
 		}

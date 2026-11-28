@@ -31,6 +31,7 @@ use pocketmine\plugin\PluginBase;
 use pocketmine\utils\SingletonTrait;
 use pocketmine\utils\TextFormat;
 
+/** Plugin entry point: loads the text files, starts the managers, listeners, commands and the 1-second clock. */
 final class Main extends PluginBase {
 	use SingletonTrait;
 
@@ -38,7 +39,6 @@ final class Main extends PluginBase {
 	public const THEME2 = TextFormat::WHITE;
 	public const DISCLAIMER = "LiteCore is free and open source software, made by LiteTM (LiteTeam). Author: PhrqndyDevs.";
 
-	
 	public const LOBBY = "Lobby";
 	public const NODEBUFF_FFA = "NodebuffFFA";
 	public const SUMO_FFA = "SumoFFA";
@@ -70,9 +70,16 @@ final class Main extends PluginBase {
 			$this->duelManager = new DuelManager($this);
 			$this->queueManager = new QueueManager($this);
 
+			// startup safety scan: warn about worlds players could not be sent to
+			$worlds = $this->getServer()->getWorldManager();
+			if (SafeTeleport::lobbySpawn() === null) {
+				$this->getLogger()->warning("The lobby (default world) has no safe spawn. Players will stay where they are instead of being teleported.");
+			}
 			foreach (Settings::ffaWorlds() as $world) {
-				if (!$this->getServer()->getWorldManager()->loadWorld($world)) {
+				if (!$worlds->loadWorld($world)) {
 					$this->getLogger()->warning("FFA world '$world' could not be loaded (missing folder?). That FFA mode will be unavailable.");
+				} elseif (SafeTeleport::spawnOf($worlds->getWorldByName($world)) === null) {
+					$this->getLogger()->warning("FFA world '$world' has no safe spawn. That FFA mode will be unavailable.");
 				}
 			}
 
@@ -99,7 +106,6 @@ final class Main extends PluginBase {
 			RankHook::registerTags();
 			$this->getLogger()->info(TextFormat::AQUA . self::DISCLAIMER);
 		} catch (\Throwable $e) {
-			
 			AntiCrash::report("onEnable", $e);
 			throw new DisablePluginException("LiteCore failed to start, see plugin_data/LiteCore/crash-log.txt");
 		}
@@ -111,6 +117,7 @@ final class Main extends PluginBase {
 			$this->duelManager->tick();
 			foreach ($this->getServer()->getOnlinePlayers() as $player) {
 				AntiCrash::run("player-tick " . $player->getName(), function() use ($player) : void {
+					SafeTeleport::scan($player);
 					PlayerData::tickCombat($player);
 					PlayerData::tickPearl($player);
 					Scoreboard::update($player);
@@ -129,7 +136,6 @@ final class Main extends PluginBase {
 	}
 
 	protected function onDisable() : void {
-		
 		if (isset($this->duelManager)) {
 			AntiCrash::run("disable-duels", fn() => $this->duelManager->endAll());
 		}

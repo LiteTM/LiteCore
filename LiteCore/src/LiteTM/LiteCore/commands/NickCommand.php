@@ -23,6 +23,7 @@ use pocketmine\command\CommandSender;
 use pocketmine\player\Player;
 use pocketmine\utils\TextFormat;
 
+/** /nick picks a random nickname, /customnick <name> sets one, "reset" removes it. */
 final class NickCommand extends LiteCommand {
 	public function __construct(Main $plugin) {
 		parent::__construct($plugin, "nick", "Hide your name behind a nickname", "/nick [reset] | /customnick <name|reset>", "litecore.nick", ["customnick"]);

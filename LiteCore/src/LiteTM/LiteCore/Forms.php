@@ -23,6 +23,7 @@ use pocketmine\player\GameMode;
 use pocketmine\player\Player;
 use pocketmine\utils\TextFormat;
 
+/** The FFA and duel menus opened from the lobby hotbar. */
 final class Forms {
 	private const FFA_ICONS = [
 		Main::NODEBUFF_FFA => [TextFormat::WHITE . "Nodebuff", "textures/items/potion_bottle_splash_heal.png"],
@@ -63,14 +64,16 @@ final class Forms {
 			return;
 		}
 		$world = $main->getServer()->getWorldManager()->getWorldByName(Settings::ffaWorlds()[$arena]);
-		if ($world === null) {
+		$spawn = SafeTeleport::spawnOf($world);
+		if ($spawn === null) {
 			$player->sendMessage(Main::prefix() . TextFormat::RED . "This FFA arena is not available right now.");
 			return;
 		}
-		$player->teleport($world->getSafeSpawn());
-		PlayerData::setArena($player, $arena);
-		Kit::sendFfaKit($player, $arena);
-		$player->setGamemode(GameMode::SURVIVAL);
+		SafeTeleport::to($player, $spawn, function() use ($player, $arena) : void {
+			PlayerData::setArena($player, $arena);
+			Kit::sendFfaKit($player, $arena);
+			$player->setGamemode(GameMode::SURVIVAL);
+		});
 	}
 
 	public static function sendDuels(Player $player) : void {

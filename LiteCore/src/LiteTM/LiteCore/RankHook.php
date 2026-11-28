@@ -19,6 +19,7 @@ namespace LiteTM\LiteCore;
 use pocketmine\player\Player;
 use pocketmine\Server;
 
+/** Optional RankSystem support: rank name and name tag. Without RankSystem the rank is "Player" and the name tag is the display name. */
 final class RankHook {
 	private const RS = "\\IvanCraft623\\RankSystem\\RankSystem";
 
@@ -27,7 +28,6 @@ final class RankHook {
 		return $plugin !== null && $plugin->isEnabled() && class_exists(self::RS);
 	}
 
-	
 	private static function session(Player $player) : ?object {
 		if (!self::available()) {
 			return null;
@@ -46,7 +46,6 @@ final class RankHook {
 		$player->setNameTag(is_string($tag) ? $tag : $player->getDisplayName());
 	}
 
-	
 	public static function registerTags() : void {
 		if (!self::available()) {
 			return;

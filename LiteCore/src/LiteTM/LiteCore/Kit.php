@@ -31,6 +31,7 @@ use pocketmine\player\GameMode;
 use pocketmine\player\Player;
 use pocketmine\utils\TextFormat;
 
+/** Every kit (lobby, queue, FFA and duel) plus Kit::toLobby(). */
 final class Kit {
 	private const FOREVER = 0x7fffffff;
 
@@ -58,7 +59,6 @@ final class Kit {
 		return $item;
 	}
 
-	
 	private static function wear(Player $player, array $armor) : void {
 		$inv = $player->getArmorInventory();
 		$inv->setHelmet($armor[0]);
@@ -67,12 +67,19 @@ final class Kit {
 		$inv->setBoots($armor[3]);
 	}
 
-	
+	/** Sends the player to the lobby spawn and gives the lobby kit (or the queue kit if they are queued). */
 	public static function toLobby(Player $player) : void {
-		$player->teleport($player->getServer()->getWorldManager()->getDefaultWorld()->getSpawnLocation());
 		$player->setNoClientPredictions(false);
-		PlayerData::setArena($player, Main::LOBBY);
-		self::sendLobbyKit($player);
+		$reset = function() use ($player) : void {
+			PlayerData::setArena($player, Main::LOBBY);
+			self::sendLobbyKit($player);
+			if (Main::getInstance()->getQueueManager()->isInQueue($player)) {
+				self::sendQueueKit($player);
+			}
+		};
+		if (!SafeTeleport::to($player, SafeTeleport::lobbySpawn(), $reset)) {
+			$reset(); // lobby has no safe spawn: still reset the player where they stand
+		}
 	}
 
 	public static function sendLobbyKit(Player $player) : void {
@@ -94,7 +101,6 @@ final class Kit {
 		$player->getInventory()->setItem(8, VanillaItems::DYE()->setColor(DyeColor::RED)->setCustomName(TextFormat::RED . "Leave Queue"));
 	}
 
-	
 	public static function sendFfaKit(Player $player, string $arena) : void {
 		match ($arena) {
 			Main::NODEBUFF_FFA => self::sendNodebuffKit($player),
@@ -111,7 +117,7 @@ final class Kit {
 		$inv = $player->getInventory();
 		$inv->addItem(self::enchant(VanillaItems::DIAMOND_SWORD(), 0, 2, 3));
 		$inv->addItem(VanillaItems::ENDER_PEARL()->setCount(16));
-		$inv->addItem(VanillaItems::SPLASH_POTION()->setType(PotionType::STRONG_HEALING)->setCount(34)); 
+		$inv->addItem(VanillaItems::SPLASH_POTION()->setType(PotionType::STRONG_HEALING)->setCount(34));
 		self::wear($player, [
 			self::enchant(VanillaItems::DIAMOND_HELMET(), 1, 0, 3),
 			self::enchant(VanillaItems::DIAMOND_CHESTPLATE(), 1, 0, 3),
@@ -123,7 +129,7 @@ final class Kit {
 	public static function sendSumoKit(Player $player) : void {
 		self::clear($player);
 		$player->getInventory()->setItem(0, VanillaItems::STICK());
-		
+
 		$player->getEffects()->add(new EffectInstance(VanillaEffects::RESISTANCE(), self::FOREVER, 100, false));
 	}
 
@@ -165,7 +171,6 @@ final class Kit {
 		$player->getEffects()->add(new EffectInstance(VanillaEffects::RESISTANCE(), self::FOREVER, 0, false));
 	}
 
-	
 	public static function sendBedfightKit(Player $player, Color $teamColor) : void {
 		self::clear($player);
 		$player->setGamemode(GameMode::SURVIVAL);

@@ -22,16 +22,15 @@ use pocketmine\event\Listener;
 use pocketmine\player\Player;
 use pocketmine\scheduler\ClosureTask;
 
+/** Runs every event, command, task and form callback inside try/catch: errors are logged to crash-log.txt and a fallback runs instead of the server crashing. */
 final class AntiCrash {
 	private static ?Main $plugin = null;
-	
+
 	private static array $lastReport = [];
 
 	public static function init(Main $plugin) : void {
 		self::$plugin = $plugin;
 	}
-
-	
 
 	public static function run(string $where, \Closure $fn, ?\Closure $fallback = null) : mixed {
 		try {
@@ -73,18 +72,14 @@ final class AntiCrash {
 				FILE_APPEND | LOCK_EX
 			);
 		} catch (\Throwable) {
-			
 		}
 	}
 
-	
 	public static function task(string $where, \Closure $fn) : ClosureTask {
 		return new ClosureTask(function() use ($where, $fn) : void {
 			self::run($where, $fn);
 		});
 	}
-
-	
 
 	public static function listen(Listener $listener) : void {
 		$plugin = self::$plugin ?? throw new \LogicException("AntiCrash::init() was not called");
@@ -110,7 +105,6 @@ final class AntiCrash {
 		}
 	}
 
-	
 	public static function rescue(Player $player) : void {
 		if (!$player->isConnected()) {
 			return;

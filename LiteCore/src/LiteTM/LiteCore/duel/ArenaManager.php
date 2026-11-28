@@ -19,11 +19,13 @@ namespace LiteTM\LiteCore\duel;
 use LiteTM\LiteCore\AntiCrash;
 use LiteTM\LiteCore\Kit;
 use LiteTM\LiteCore\Main;
+use LiteTM\LiteCore\SafeTeleport;
 use LiteTM\LiteCore\Settings;
 use pocketmine\scheduler\ClosureTask;
 use pocketmine\world\Position;
 use pocketmine\world\World;
 
+/** Copies a template world for each duel and deletes the copy when the duel is over. */
 final class ArenaManager {
 	private const PREFIX = "litecore_duel_";
 	private string $worldsDir;
@@ -31,13 +33,11 @@ final class ArenaManager {
 
 	public function __construct(private Main $plugin) {
 		$this->worldsDir = $plugin->getServer()->getDataPath() . "worlds/";
-		
+
 		foreach (glob($this->worldsDir . self::PREFIX . "*", GLOB_ONLYDIR) ?: [] as $leftover) {
 			AntiCrash::run("cleanup " . basename($leftover), fn() => self::deleteDir($leftover));
 		}
 	}
-
-	
 
 	public function create(string $mode) : ?array {
 		$template = Settings::arenaWorld($mode);
@@ -77,24 +77,34 @@ final class ArenaManager {
 		];
 	}
 
-	
+	/**
+	 * Sends everyone left in the arena to the lobby, then unloads and deletes the copy.
+	 * Normally this waits until their fade to the lobby is done; on shutdown ($now) it happens at once.
+	 */
 	public function delete(World $world, bool $now = false) : void {
 		if (!$world->isLoaded()) {
 			return;
 		}
-		$name = $world->getFolderName();
 		foreach ($world->getPlayers() as $player) {
-			Kit::toLobby($player);
+			if (!SafeTeleport::isMoving($player)) {
+				Kit::toLobby($player);
+			}
 		}
-		$this->plugin->getServer()->getWorldManager()->unloadWorld($world, true);
-		$path = $this->worldsDir . $name;
 		if ($now) {
-			self::deleteDir($path);
+			$this->unloadAndDelete($world);
 			return;
 		}
-		$this->plugin->getScheduler()->scheduleDelayedTask(new ClosureTask(function() use ($path) : void {
-			AntiCrash::run("delete-arena", fn() => self::deleteDir($path));
-		}), 1);
+		$this->plugin->getScheduler()->scheduleDelayedTask(new ClosureTask(function() use ($world) : void {
+			AntiCrash::run("delete-arena", fn() => $this->unloadAndDelete($world));
+		}), SafeTeleport::TRANSITION_TICKS + 20);
+	}
+
+	private function unloadAndDelete(World $world) : void {
+		$path = $this->worldsDir . $world->getFolderName();
+		if ($world->isLoaded()) {
+			$this->plugin->getServer()->getWorldManager()->unloadWorld($world, true);
+		}
+		self::deleteDir($path);
 	}
 
 	private static function copyDir(string $from, string $to) : void {

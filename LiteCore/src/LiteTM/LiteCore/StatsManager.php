@@ -19,12 +19,12 @@ namespace LiteTM\LiteCore;
 use pocketmine\player\Player;
 use pocketmine\utils\Config;
 
+/** Player stats and capes, saved as one text file per player in plugin_data/LiteCore/players/. */
 final class StatsManager {
 	private string $dir;
-	
+
 	private array $cache = [];
 
-	
 	public function __construct(string $dataFolder) {
 		$this->dir = $dataFolder . "players/";
 		if (!is_dir($this->dir)) {
@@ -40,7 +40,6 @@ final class StatsManager {
 		return $this->dir . preg_replace('/[^a-z0-9_ -]/', "_", $key) . ".txt";
 	}
 
-	
 	private function data(Player|string $player) : array {
 		$key = $this->key($player);
 		if (!isset($this->cache[$key])) {
@@ -57,7 +56,6 @@ final class StatsManager {
 		return $this->cache[$key];
 	}
 
-	
 	public function load(Player $player) : void {
 		$key = $this->key($player);
 		$isNew = !is_file($this->file($key));
@@ -113,7 +111,6 @@ final class StatsManager {
 
 	public function addCoins(Player $player, int $amount) : void { $this->change($player, "coins", $amount); }
 
-	
 	public function takeCoins(Player $player, int $amount) : bool {
 		if ($amount < 0 || $this->getCoins($player) < $amount) {
 			return false;
@@ -122,7 +119,6 @@ final class StatsManager {
 		return true;
 	}
 
-	
 	public function getOwnedCapes(Player $player) : array {
 		$list = $this->data($player)["owned-capes"];
 		return $list === "" ? [] : explode(",", $list);

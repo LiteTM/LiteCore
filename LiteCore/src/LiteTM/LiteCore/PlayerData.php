@@ -20,16 +20,16 @@ use pocketmine\event\entity\EntityDamageEvent;
 use pocketmine\player\Player;
 use pocketmine\Server;
 
+/** Per-player state that is not saved: current arena, FFA combat tag, pearl cooldown and CPS. */
 final class PlayerData {
-	
 	public static array $arena = [];
-	
+
 	private static array $combatOpponent = [];
-	
+
 	private static array $combatTimer = [];
-	
+
 	private static array $pearlCooldown = [];
-	
+
 	private static array $clicks = [];
 
 	public static function getArena(Player $player) : string {
@@ -39,8 +39,6 @@ final class PlayerData {
 	public static function setArena(Player $player, string $arena) : void {
 		self::$arena[$player->getName()] = $arena;
 	}
-
-	
 
 	public static function inCombat(Player $player) : bool {
 		return isset(self::$combatOpponent[$player->getName()]);
@@ -78,7 +76,6 @@ final class PlayerData {
 		}
 	}
 
-	
 	public static function endCombat(Player $player, bool $notify = true) : void {
 		$opponentName = self::$combatOpponent[$player->getName()] ?? null;
 		if ($opponentName === null) {
@@ -101,7 +98,6 @@ final class PlayerData {
 		}
 	}
 
-	
 	public static function tickCombat(Player $player) : void {
 		$name = $player->getName();
 		if (!isset(self::$combatOpponent[$name])) {
@@ -123,8 +119,6 @@ final class PlayerData {
 		self::hideOthers($player, $opponent);
 	}
 
-	
-
 	public static function getPearlCooldown(Player $player) : int {
 		return self::$pearlCooldown[$player->getName()] ?? 0;
 	}
@@ -136,7 +130,6 @@ final class PlayerData {
 		$player->getXpManager()->setXpProgress(1.0);
 	}
 
-	
 	public static function tickPearl(Player $player) : void {
 		$name = $player->getName();
 		if (!isset(self::$pearlCooldown[$name])) {
@@ -152,8 +145,6 @@ final class PlayerData {
 		$player->getXpManager()->setXpLevel($left);
 		$player->getXpManager()->setXpProgress(min(1.0, $left / max(1, Settings::int("pearl-cooldown-seconds", 15))));
 	}
-
-	
 
 	public static function addClick(Player $player) : void {
 		$now = microtime(true);
