@@ -4,7 +4,7 @@
   <img src="https://img.shields.io/badge/LiteCore-PvP%20Core-8B5CF6?style=for-the-badge&logo=serverfault&logoColor=white" alt="LiteCore PvP Core">
   <br>
   <img src="https://img.shields.io/badge/PocketMine--MP-5-3FB950?style=flat-square&logo=minecraft&logoColor=white" alt="PocketMine-MP 5">
-  <img src="https://img.shields.io/badge/PHP-8-777BB4?style=flat-square&logo=php&logoColor=white" alt="PHP">
+  <img src="https://img.shields.io/badge/PHP-8-777BB4?style=flat-square&logo=php&logoColor=white" alt="PHP 8">
   <img src="https://img.shields.io/badge/Open%20Source-Free-2EA44F?style=flat-square&logo=github&logoColor=white" alt="Open Source">
   <img src="https://img.shields.io/badge/License-Free%20to%20Use-blue?style=flat-square&logo=opensourceinitiative&logoColor=white" alt="Free to Use">
 </p>
@@ -13,7 +13,7 @@
   <strong>A free, open-source PvP core for PocketMine-MP 5.</strong>
   <br>
   Developed by <strong>LiteTM (LiteTeam)</strong>
-  · <a href="[DISCLAIMER.txt](https://github.com/LiteTM/LiteCore/blob/main/LiteCore/DISCLAIMER.txt)">Disclaimer</a>
+  · <a href="https://github.com/LiteTM/LiteCore/blob/main/LiteCore/DISCLAIMER.txt">Disclaimer</a>
 </p>
 
 ---
