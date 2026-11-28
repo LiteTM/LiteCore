@@ -1,0 +1,27 @@
+# LiteCore duel arenas - one template world per mode.
+# Each duel copies the template world to a temporary world, and deletes the copy when the duel ends.
+# Positions are x:y:z. void-y = players below this height lose (sumo) or respawn (bedfight).
+
+sumo.world=sumoduel
+sumo.spawn1=265.83:70:257.55
+sumo.spawn2=247.41:70:257.53
+sumo.void-y=68
+
+nodebuff.world=nodebuff1
+nodebuff.spawn1=224.59:65:274.33
+nodebuff.spawn2=304.09:65:273.47
+
+midfight.world=mario1_duel
+midfight.spawn1=224.53:105:153.28
+midfight.spawn2=224.57:105:231.6
+
+boxing.world=map1
+boxing.spawn1=4883.94:78:1106.33
+boxing.spawn2=4856.82:78:1106.47
+
+bedfight.world=bedfight2
+bedfight.spawn1=255.53:54:253.59
+bedfight.spawn2=255.38:54:196.38
+bedfight.bed1=255.54:54:257.4
+bedfight.bed2=255.3:54:192.3
+bedfight.void-y=44

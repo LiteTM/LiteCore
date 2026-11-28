@@ -1,0 +1,11 @@
+LiteCore - DISCLAIMER
+=====================
+
+LiteCore is FREE and OPEN SOURCE software, made by LiteTM (LiteTeam).
+Author: PhrqndyDevs from LiteTeam.
+
+- It is free: you never have to pay for it. If someone sold it to you, you were scammed.
+- It is open source: you may read, use, modify and share it.
+- It is provided "AS IS", without warranty of any kind. LiteTM (LiteTeam) and its
+  authors are not liable for any damage, data loss or downtime caused by using it.
+- Keep this disclaimer and the LiteTM (LiteTeam) credit in copies and forks.

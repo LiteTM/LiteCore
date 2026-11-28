@@ -1,0 +1,27 @@
+# LiteCore config - free and open source, made by LiteTM (LiteTeam)
+# Format: key=value, one per line. Lines starting with # are comments.
+# The lobby is always the server's default world (server.properties: level-name).
+
+# Branding shown in chat, the sidebar title and the welcome message
+server-name=LiteCore
+server-ip=play.yourserver.net
+discord=discord.gg/yourinvite
+
+# FFA world folder names (inside the server's worlds/ folder)
+ffa-nodebuff=ffa_nodebuff
+ffa-sumo=ffa_sumo
+ffa-build=ffa_build
+ffa-midfight=ffa_midfight
+
+# Gameplay
+ffa-kill-coins=10
+combat-seconds=10
+pearl-cooldown-seconds=15
+build-block-seconds=10
+boxing-hits-to-win=100
+duel-request-seconds=30
+starting-elo=1000
+
+# Prices of capes in the cosmetic shop (put cape PNGs, 64x32, in plugin_data/LiteCore/capes/)
+cape-price-default=500
+cape-price-RedCreeper=1000
