@@ -13,7 +13,7 @@
   <strong>A free, open-source PvP core for PocketMine-MP 5.</strong>
   <br>
   Developed by <strong>LiteTM (LiteTeam)</strong>
-  · <a href="DISCLAIMER.txt">Disclaimer</a>
+  · <a href="[DISCLAIMER.txt](https://github.com/LiteTM/LiteCore/blob/main/LiteCore/DISCLAIMER.txt)">Disclaimer</a>
 </p>
 
 ---
